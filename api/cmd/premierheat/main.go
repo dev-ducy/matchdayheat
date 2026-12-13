@@ -78,7 +78,7 @@ func run(ctx context.Context, log *slog.Logger, mode string, args []string) erro
 
 	if mode == "serve" {
 		app := api.New(st, score.V2.Version, log)
-		app.GA4 = cfg.GA4
+		app.Analytics = cfg.Analytics
 		if app.RatingSalt, err = st.RatingSalt(ctx); err != nil {
 			return fmt.Errorf("rating salt: %w", err)
 		}

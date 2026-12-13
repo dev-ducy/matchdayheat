@@ -61,8 +61,8 @@ and the model is what the weights are tuned against.
 
 Nothing but the ingest process talks to a data provider: match data and team
 crests are cached in PostgreSQL. Browsers talk only to this site, unless the
-operator sets a Google Analytics id (`PH_GA4_ID`). Then the page also loads
-Google's tag and reports page views and a few actions (league and day chosen,
+operator sets a Google Analytics or Tag Manager id (`PH_ANALYTICS_ID`). Then the
+page also loads Google's tag and reports page views and a few actions (league and day chosen,
 hint, reveal, rating, team starred), never a result. Browsers sending Do Not
 Track or Global Privacy Control are left out.
 

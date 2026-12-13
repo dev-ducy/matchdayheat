@@ -44,5 +44,5 @@ export const api = {
   hints: (id: string) => get<{ hints: string[] }>(`/api/v1/matches/${encodeURIComponent(id)}/hints`).then((r) => r.hints),
   reveal: (id: string) => get<Reveal>(`/api/v1/matches/${encodeURIComponent(id)}/reveal`),
   rate: (id: string, device: string, verdict: Verdict) => post(`/api/v1/matches/${encodeURIComponent(id)}/rating`, { device, verdict }),
-  config: () => get<{ ga4?: string }>("/api/v1/config"),
+  config: () => get<{ analytics?: string }>("/api/v1/config"),
 };

@@ -47,13 +47,14 @@ spec:
               name: premierheat-db
         - name: DATABASE_URL
           value: postgres://premierheat@premierheat-db:5432/premierheat?sslmode=disable
-        # Optional Google Analytics measurement id. To turn analytics on:
-        #   oc -n premierheat create configmap premierheat-settings --from-literal=ga4_id=G-XXXXXXXXXX
+        # Optional Google Analytics measurement id (G-...) or Tag Manager
+        # container id (GTM-...). To turn analytics on:
+        #   oc -n premierheat create configmap premierheat-settings --from-literal=analytics_id=G-XXXXXXXXXX
         #   oc -n premierheat rollout restart deploy/premierheat-api
-        - name: PH_GA4_ID
+        - name: PH_ANALYTICS_ID
           valueFrom:
             configMapKeyRef:
-              key: ga4_id
+              key: analytics_id
               name: premierheat-settings
               optional: true
         image: premierheat-api:latest

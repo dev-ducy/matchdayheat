@@ -48,9 +48,10 @@ type Server struct {
 	log     *slog.Logger
 	now     func() time.Time
 
-	// GA4 is a Google Analytics measurement id (G-...). Empty turns
+	// Analytics is a Google Analytics measurement id (G-...) or a Tag
+	// Manager container id (GTM-...). Empty turns
 	// analytics off: the page then loads nothing from anyone else.
-	GA4 string
+	Analytics string
 	// RatingSalt is mixed into the hash of a rater's address. Without it
 	// ratings are stored with no address and count per browser.
 	RatingSalt []byte
@@ -468,11 +469,11 @@ func (s *Server) addrHash(r *http.Request, matchID string) []byte {
 
 // Config is what the page needs to know about how this site is set up.
 type Config struct {
-	GA4 string `json:"ga4,omitempty"`
+	Analytics string `json:"analytics,omitempty"`
 }
 
 func (s *Server) config(w http.ResponseWriter, r *http.Request) {
-	s.json(w, r, 300, Config{GA4: s.GA4})
+	s.json(w, r, 300, Config{Analytics: s.Analytics})
 }
 
 // ---- plumbing ------------------------------------------------------------

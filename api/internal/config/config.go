@@ -22,7 +22,7 @@ var knownLeagues = []model.League{
 	{ID: "uefa.champions", Name: "Champions League", Country: "Europe", Sort: 6},
 }
 
-var ga4ID = regexp.MustCompile(`^G-[A-Z0-9]{4,20}$`)
+var analyticsID = regexp.MustCompile(`^(G|GTM)-[A-Z0-9]{4,20}$`)
 
 type Config struct {
 	DatabaseURL     string
@@ -33,7 +33,7 @@ type Config struct {
 	TickEvery       time.Duration
 	MetricsAddr     string
 	ListenAddr      string
-	GA4             string // Google Analytics measurement id; empty for none
+	Analytics       string // GA4 measurement id or Tag Manager container id; empty for none
 }
 
 func Load() (Config, error) {
@@ -58,8 +58,8 @@ func Load() (Config, error) {
 	if c.TickEvery, err = dur("PH_TICK_EVERY", 30*time.Second); err != nil {
 		return c, err
 	}
-	if c.GA4 = os.Getenv("PH_GA4_ID"); c.GA4 != "" && !ga4ID.MatchString(c.GA4) {
-		return c, fmt.Errorf("PH_GA4_ID: %q is not a measurement id like G-AB12CD34EF", c.GA4)
+	if c.Analytics = os.Getenv("PH_ANALYTICS_ID"); c.Analytics != "" && !analyticsID.MatchString(c.Analytics) {
+		return c, fmt.Errorf("PH_ANALYTICS_ID: %q is not a GA4 measurement id (G-...) or Tag Manager container id (GTM-...)", c.Analytics)
 	}
 	if c.Leagues, err = leagues(os.Getenv("PH_LEAGUES")); err != nil {
 		return c, err

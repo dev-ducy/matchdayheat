@@ -333,7 +333,7 @@ export default function App() {
   const [date, setDate] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(params.get("date") ?? "") ? params.get("date")! : iso(new Date())));
   const setLeague = (id: string) => { setLeagueState(id); saveLeague(id); track("select_league", { league: id }); };
   const pickDate = (d: string) => { setDate(d); track("select_date", { league, date: d }); };
-  useEffect(() => { api.config().then((c) => startAnalytics(c.ga4), () => {}); }, []);
+  useEffect(() => { api.config().then((c) => startAnalytics(c.analytics), () => {}); }, []);
   useEffect(() => {
     history.replaceState(null, "", `?${new URLSearchParams({ league, date })}`);
   }, [league, date]);

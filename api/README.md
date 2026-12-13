@@ -40,7 +40,7 @@ go run ./cmd/premierheat ingest
 | `PH_LIVE_POLL_EVERY` | `5m` | How often matches in progress are checked for full time |
 | `PH_TICK_EVERY` | `30s` | Scheduler tick |
 | `PH_LISTEN_ADDR` | `:8080` | Serve mode: API address |
-| `PH_GA4_ID` | none | Serve mode: Google Analytics measurement id (`G-…`) handed to the page. Unset means no analytics |
+| `PH_ANALYTICS_ID` | none | Serve mode: GA4 measurement id (`G-…`) or Tag Manager container id (`GTM-…`) handed to the page. Unset means no analytics |
 | `PH_METRICS_ADDR` | `:9090` | Ingest mode: `/healthz`, `/readyz`, `/metrics` |
 
 ## How ingest behaves
