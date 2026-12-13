@@ -4,6 +4,11 @@ on:
   push:
     branches: [main, v2]
   pull_request:
+  # Pinned base images go stale: a weekly run catches CVEs fixed upstream
+  # since the pins were last moved.
+  schedule:
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -48,8 +53,10 @@ jobs:
         run: npm audit || true
       - run: npm run build
 
-  # Zero known CVEs in what runs: each image is built as the cluster builds it
-  # and scanned whole, base image included. Any finding fails the build.
+  # Zero fixable CVEs in what runs: each image is built as the cluster builds
+  # it and scanned whole, base image included. A finding with a fix available
+  # fails the build, and the cure is usually to move the base image pin. A
+  # finding with no fix anywhere is listed but cannot be acted on.
   images:
     runs-on: ubuntu-latest
     strategy:
@@ -67,10 +74,18 @@ jobs:
       - name: Build
         if: matrix.context
         run: docker build -f ${{ matrix.context }}/Containerfile -t premierheat-${{ matrix.name }}:ci ${{ matrix.context }}
-      - name: Scan
+      - name: Scan (fails on anything fixable)
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           image: ${{ matrix.image || format('premierheat-{0}:ci', matrix.name) }}
           fail-build: true
+          only-fixed: true
           severity-cutoff: negligible
+          output-format: table
+      - name: Everything known, fixable or not (report only)
+        if: always()
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ matrix.image || format('premierheat-{0}:ci', matrix.name) }}
+          fail-build: false
           output-format: table
