@@ -46,7 +46,7 @@ spec:
               name: premierheat-db
         - name: PGDATA
           value: /var/lib/postgresql/data/pgdata
-        image: quay.io/hummingbird/postgresql:18.7@sha256:950367fbec54066d458a7d2eef5f84b6d6810505a26971fc19fd64f2ae11adca
+        image: quay.io/hummingbird/postgresql:18.7@sha256:82b9a369f748c0658d12ff565fd2480bebf7c00b259282c91e93cc13935e3158
         livenessProbe:
           failureThreshold: 6
           periodSeconds: 20

@@ -8,7 +8,7 @@ COPY . .
 RUN npm run build
 
 # The runtime image holds nginx and static files only: no Node, no node_modules.
-FROM quay.io/hummingbird/nginx:1.30.6@sha256:3e332f55e250629b2cb6fe9df45ada87b169b0a366b2f8af246764c62fa869b2
+FROM quay.io/hummingbird/nginx:1.30.9@sha256:fcd0528377881799497db3a007d546d16779830167d189c13379ccd06e34381e
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/dist /srv/www

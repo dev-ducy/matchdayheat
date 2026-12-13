@@ -1,5 +1,5 @@
 # Build context is this directory (api/).
-FROM quay.io/hummingbird/go:1.27.4-builder@sha256:d13bab862a001b80130e837be57ae574b24ba8d8b31f178074c7c08877f63967 AS build
+FROM quay.io/hummingbird/go:1.27.5-builder@sha256:06cf886e77035ea9cb0e0a917f1d38d1028e56fa692a6e896563aa16e805a388 AS build
 ENV CGO_ENABLED=0 GOOS=linux GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -7,7 +7,7 @@ RUN go mod download && go mod verify
 COPY . .
 RUN go build -trimpath -ldflags="-s -w" -o /tmp/out/premierheat ./cmd/premierheat
 
-FROM quay.io/hummingbird/static:latest@sha256:cac22d5a26d90c14801f8e48cc99dcb8a08f270cdc9ebaa205ac5b29f8a3d2fa
+FROM quay.io/hummingbird/static:latest@sha256:695d6cfa709e0ffd52d0917a984f5196bef0c08014b514b564b5620174668194
 COPY --from=build /tmp/out/premierheat /premierheat
 # 9090: ingest health and metrics.
 EXPOSE 9090
