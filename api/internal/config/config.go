@@ -1,0 +1,107 @@
+// Package config reads settings from the environment.
+package config
+
+import (
+	"fmt"
+	"os"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/dev-ducy/premierheat/api/internal/model"
+)
+
+// knownLeagues are the competitions we have names for. PH_LEAGUES picks a
+// subset by id.
+var knownLeagues = []model.League{
+	{ID: "eng.1", Name: "Premier League", Country: "England", Sort: 1},
+	{ID: "esp.1", Name: "La Liga", Country: "Spain", Sort: 2},
+	{ID: "ger.1", Name: "Bundesliga", Country: "Germany", Sort: 3},
+	{ID: "ita.1", Name: "Serie A", Country: "Italy", Sort: 4},
+	{ID: "fra.1", Name: "Ligue 1", Country: "France", Sort: 5},
+	{ID: "uefa.champions", Name: "Champions League", Country: "Europe", Sort: 6},
+}
+
+var ga4ID = regexp.MustCompile(`^G-[A-Z0-9]{4,20}$`)
+
+type Config struct {
+	DatabaseURL     string
+	Leagues         []model.League
+	ESPNMinInterval time.Duration
+	FixturesEvery   time.Duration
+	LivePollEvery   time.Duration
+	TickEvery       time.Duration
+	MetricsAddr     string
+	ListenAddr      string
+	GA4             string // Google Analytics measurement id; empty for none
+}
+
+func Load() (Config, error) {
+	c := Config{
+		DatabaseURL: os.Getenv("DATABASE_URL"),
+		MetricsAddr: env("PH_METRICS_ADDR", ":9090"),
+		ListenAddr:  env("PH_LISTEN_ADDR", ":8080"),
+	}
+	if c.DatabaseURL == "" {
+		return c, fmt.Errorf("DATABASE_URL is not set")
+	}
+	var err error
+	if c.ESPNMinInterval, err = dur("PH_ESPN_MIN_INTERVAL", time.Second); err != nil {
+		return c, err
+	}
+	if c.FixturesEvery, err = dur("PH_FIXTURES_EVERY", 12*time.Hour); err != nil {
+		return c, err
+	}
+	if c.LivePollEvery, err = dur("PH_LIVE_POLL_EVERY", 5*time.Minute); err != nil {
+		return c, err
+	}
+	if c.TickEvery, err = dur("PH_TICK_EVERY", 30*time.Second); err != nil {
+		return c, err
+	}
+	if c.GA4 = os.Getenv("PH_GA4_ID"); c.GA4 != "" && !ga4ID.MatchString(c.GA4) {
+		return c, fmt.Errorf("PH_GA4_ID: %q is not a measurement id like G-AB12CD34EF", c.GA4)
+	}
+	if c.Leagues, err = leagues(os.Getenv("PH_LEAGUES")); err != nil {
+		return c, err
+	}
+	return c, nil
+}
+
+func env(key, def string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return def
+}
+
+func dur(key string, def time.Duration) (time.Duration, error) {
+	v := os.Getenv(key)
+	if v == "" {
+		return def, nil
+	}
+	d, err := time.ParseDuration(v)
+	if err != nil || d <= 0 {
+		return 0, fmt.Errorf("%s: %q is not a positive duration", key, v)
+	}
+	return d, nil
+}
+
+func leagues(list string) ([]model.League, error) {
+	if strings.TrimSpace(list) == "" {
+		return knownLeagues, nil
+	}
+	var out []model.League
+	for _, id := range strings.Split(list, ",") {
+		id = strings.TrimSpace(id)
+		found := false
+		for _, l := range knownLeagues {
+			if l.ID == id {
+				out, found = append(out, l), true
+			}
+		}
+		if !found {
+			return nil, fmt.Errorf("PH_LEAGUES: unknown league %q", id)
+		}
+	}
+	return out, nil
+}

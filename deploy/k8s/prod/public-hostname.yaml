@@ -1,0 +1,70 @@
+# Apply once DNS for premierheat.ducy.dev points at the cluster:
+#
+#   oc apply -f deploy/k8s/prod/
+#
+# Replaces the default Route with one on the public hostname, with a
+# certificate from cert-manager that the router is allowed to read.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: premierheat-ducy-dev
+  namespace: premierheat
+spec:
+  dnsNames:
+  - premierheat.ducy.dev
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-production
+  secretName: premierheat-ducy-dev-tls
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: router-read-tls
+  namespace: premierheat
+rules:
+- apiGroups:
+  - ""
+  resourceNames:
+  - premierheat-ducy-dev-tls
+  resources:
+  - secrets
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: router-read-tls
+  namespace: premierheat
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: router-read-tls
+subjects:
+- kind: ServiceAccount
+  name: router
+  namespace: openshift-ingress
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+    ducy.dev/exposure: public       # served by the internet-facing router (ingress-public/)
+  name: premierheat
+  namespace: premierheat
+spec:
+  host: premierheat.ducy.dev
+  port:
+    targetPort: http
+  tls:
+    externalCertificate:
+      name: premierheat-ducy-dev-tls
+    insecureEdgeTerminationPolicy: Redirect
+    termination: edge
+  to:
+    kind: Service
+    name: premierheat-web

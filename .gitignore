@@ -21,3 +21,14 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# go
+/api/premierheat
+*.test
+
+# local settings
+.env
+
+# web
+/web/node_modules
+/web/dist

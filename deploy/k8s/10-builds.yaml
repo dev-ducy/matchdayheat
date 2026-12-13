@@ -1,0 +1,77 @@
+# Images are built in the cluster from an uploaded source directory:
+#
+#   oc start-build premierheat-api -n premierheat --from-dir=api --follow
+#   oc start-build premierheat-web -n premierheat --from-dir=web --follow
+#
+# Deployments roll out by themselves when a build pushes a new image.
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-api
+  namespace: premierheat
+spec:
+  failedBuildsHistoryLimit: 2
+  output:
+    to:
+      kind: ImageStreamTag
+      name: premierheat-api:latest
+  resources:
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  source:
+    type: Binary
+  strategy:
+    dockerStrategy:
+      dockerfilePath: Containerfile
+    type: Docker
+  successfulBuildsHistoryLimit: 2
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-web
+  namespace: premierheat
+spec:
+  failedBuildsHistoryLimit: 2
+  output:
+    to:
+      kind: ImageStreamTag
+      name: premierheat-web:latest
+  resources:
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  source:
+    type: Binary
+  strategy:
+    dockerStrategy:
+      dockerfilePath: Containerfile
+    type: Docker
+  successfulBuildsHistoryLimit: 2
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-api
+  namespace: premierheat
+spec:
+  lookupPolicy:
+    local: true
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-web
+  namespace: premierheat
+spec:
+  lookupPolicy:
+    local: true

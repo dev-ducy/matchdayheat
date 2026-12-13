@@ -1,0 +1,5 @@
+Containerfile
+.containerignore
+README.md
+**/*_test.go
+**/testdata

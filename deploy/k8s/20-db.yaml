@@ -1,0 +1,110 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-db
+  namespace: premierheat
+spec:
+  clusterIP: None
+  ports:
+  - name: postgres
+    port: 5432
+  selector:
+    app.kubernetes.io/name: premierheat-db
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-db
+  namespace: premierheat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: premierheat-db
+  serviceName: premierheat-db
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: premierheat-db
+        app.kubernetes.io/part-of: premierheat
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: POSTGRES_USER
+          value: premierheat
+        - name: POSTGRES_DB
+          value: premierheat
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: premierheat-db
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        image: quay.io/hummingbird/postgresql:18.7@sha256:950367fbec54066d458a7d2eef5f84b6d6810505a26971fc19fd64f2ae11adca
+        livenessProbe:
+          failureThreshold: 6
+          periodSeconds: 20
+          tcpSocket:
+            port: postgres
+        name: postgres
+        ports:
+        - containerPort: 5432
+          name: postgres
+        readinessProbe:
+          periodSeconds: 10
+          tcpSocket:
+            port: postgres
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          # The image's entrypoint adds the pod's assigned user to /etc/passwd,
+          # which initdb requires, so the root filesystem cannot be read-only.
+          readOnlyRootFilesystem: false
+        startupProbe:
+          failureThreshold: 60
+          periodSeconds: 5
+          tcpSocket:
+            port: postgres
+        volumeMounts:
+        - mountPath: /var/lib/postgresql/data
+          name: data
+        - mountPath: /var/run/postgresql
+          name: run
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - emptyDir: {}
+        name: run
+      - emptyDir: {}
+        name: tmp
+  volumeClaimTemplates:
+  - metadata:
+      labels:
+        app.kubernetes.io/part-of: premierheat
+      name: data
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 5Gi

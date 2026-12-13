@@ -1,0 +1,84 @@
+# One replica, replaced not rolled: two schedulers at once would double every
+# upstream request.
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-ingest
+  namespace: premierheat
+spec:
+  ports:
+  - name: ops
+    port: 9090
+    targetPort: ops
+  selector:
+    app.kubernetes.io/name: premierheat-ingest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"premierheat-api:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"app\")].image"}]'
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-ingest
+  namespace: premierheat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: premierheat-ingest
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: premierheat-ingest
+        app.kubernetes.io/part-of: premierheat
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - ingest
+        env:
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: premierheat-db
+        - name: DATABASE_URL
+          value: postgres://premierheat@premierheat-db:5432/premierheat?sslmode=disable
+        image: premierheat-api:latest
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: ops
+          periodSeconds: 30
+        name: app
+        ports:
+        - containerPort: 9090
+          name: ops
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: ops
+          periodSeconds: 10
+        resources:
+          limits:
+            cpu: 500m
+            memory: 256Mi
+          requests:
+            cpu: 20m
+            memory: 48Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
