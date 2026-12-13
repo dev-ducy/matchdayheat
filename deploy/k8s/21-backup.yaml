@@ -1,0 +1,101 @@
+# Nightly database dump to its own volume, keeping two weeks.
+#
+# Match data can be fetched again; viewers' ratings cannot. This guards
+# against a damaged or mistakenly emptied database. The volume is on the same
+# storage as the database, so it is not protection against losing the cluster.
+#
+# To restore, scale the api and ingest deployments to 0, then from a pod that
+# mounts this volume and can reach the database:
+#
+#   pg_restore --clean --if-exists --no-owner -h premierheat-db -U premierheat -d premierheat /backup/<file>.dump
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-backup
+  namespace: premierheat
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    app.kubernetes.io/name: premierheat-backup
+    app.kubernetes.io/part-of: premierheat
+  name: premierheat-backup
+  namespace: premierheat
+spec:
+  schedule: "15 9 * * *" # 09:15 UTC, the quiet hours for European football
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: premierheat-backup
+            app.kubernetes.io/part-of: premierheat
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          containers:
+          - name: dump
+            image: quay.io/hummingbird/postgresql:18.7@sha256:950367fbec54066d458a7d2eef5f84b6d6810505a26971fc19fd64f2ae11adca
+            command:
+            - sh
+            - -ec
+            - |
+              out=/backup/premierheat-$(date -u +%Y%m%d-%H%M).dump
+              pg_dump --format=custom --no-owner --no-acl --file="$out.part" \
+                -h premierheat-db -U premierheat premierheat
+              # A dump that cannot be listed is not a backup.
+              pg_restore --list "$out.part" > /dev/null
+              mv "$out.part" "$out"
+              find /backup -name 'premierheat-*.dump' -mtime +14 -delete
+              find /backup -name '*.part' -mmin +120 -delete
+              ls -l /backup
+            env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: password
+                  name: premierheat-db
+            - name: HOME
+              value: /tmp
+            resources:
+              limits:
+                cpu: 500m
+                memory: 512Mi
+              requests:
+                cpu: 50m
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              readOnlyRootFilesystem: true
+            volumeMounts:
+            - mountPath: /backup
+              name: backup
+            - mountPath: /tmp
+              name: tmp
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+          - name: backup
+            persistentVolumeClaim:
+              claimName: premierheat-backup
+          - emptyDir: {}
+            name: tmp

@@ -1,4 +1,4 @@
-# Traffic allowed: router -> web -> api -> db, ingest -> db, and ingest out to
+# Traffic allowed: router -> web -> api -> db, ingest -> db, backup -> db, and ingest out to
 # the internet over HTTPS. Everything else is denied in both directions.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -75,6 +75,9 @@ spec:
     - podSelector:
         matchLabels:
           app.kubernetes.io/name: premierheat-ingest
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: premierheat-backup
     ports:
     - port: 5432
       protocol: TCP
@@ -168,6 +171,29 @@ spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/name: premierheat-web
+  policyTypes:
+  - Ingress
+  - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  labels:
+    app.kubernetes.io/part-of: premierheat
+  name: backup
+  namespace: premierheat
+spec:
+  egress:
+  - ports:
+    - port: 5432
+      protocol: TCP
+    to:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: premierheat-db
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: premierheat-backup
   policyTypes:
   - Ingress
   - Egress

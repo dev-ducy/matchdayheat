@@ -47,3 +47,30 @@ jobs:
       - name: Audit build tools (report only)
         run: npm audit || true
       - run: npm run build
+
+  # Zero known CVEs in what runs: each image is built as the cluster builds it
+  # and scanned whole, base image included. Any finding fails the build.
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            context: api
+          - name: web
+            context: web
+          - name: db
+            image: quay.io/hummingbird/postgresql:18.7@sha256:950367fbec54066d458a7d2eef5f84b6d6810505a26971fc19fd64f2ae11adca
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        if: matrix.context
+        run: docker build -f ${{ matrix.context }}/Containerfile -t premierheat-${{ matrix.name }}:ci ${{ matrix.context }}
+      - name: Scan
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ matrix.image || format('premierheat-{0}:ci', matrix.name) }}
+          fail-build: true
+          severity-cutoff: negligible
+          output-format: table
