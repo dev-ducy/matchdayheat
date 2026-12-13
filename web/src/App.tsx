@@ -129,6 +129,9 @@ function RevealPanel({ match, reveal }: { match: Match; reveal: Reveal }) {
   );
 }
 
+// A readable label for analytics. Who played is never a spoiler.
+const matchName = (m: Match) => `${m.home.short} v ${m.away.short}`;
+
 // ---- match card ------------------------------------------------------------
 
 type Step = "idle" | "confirm" | "loading" | "shown";
@@ -160,7 +163,7 @@ function RateRow({ match, mine, rate }: { match: Match; mine?: Verdict; rate: (m
 }
 
 function MatchCard({ match, mine, toggleTeam, hideVerdict, rated, rate }: {
-  match: Match; mine: Set<string>; toggleTeam: (id: string) => void; hideVerdict: boolean;
+  match: Match; mine: Set<string>; toggleTeam: (t: Team) => void; hideVerdict: boolean;
   rated?: Verdict; rate: (m: Match, v: Verdict) => Promise<void>;
 }) {
   const [unlocked, setUnlocked] = useState(false);
@@ -172,7 +175,7 @@ function MatchCard({ match, mine, toggleTeam, hideVerdict, rated, rate }: {
   const verdict = VERDICTS.find((v) => v.id === match.verdict);
   const masked = hideVerdict && !unlocked && !reveal;
 
-  const about = { match_id: match.id, league: match.league, verdict: match.verdict ?? "none" };
+  const about = { match_id: match.id, match_name: matchName(match), league: match.league, verdict: match.verdict ?? "none" };
   const loadHints = () => { track("hint_view", about); return api.hints(match.id).then(setHints, (e: Error) => setError(e.message)); };
   const loadReveal = () => {
     setStep("loading");
@@ -199,7 +202,7 @@ function MatchCard({ match, mine, toggleTeam, hideVerdict, rated, rate }: {
         <div className="team" key={t.id}>
           <Crest team={t} />
           <span className="name">{t.name}</span>
-          <Star on={mine.has(t.id)} onToggle={() => toggleTeam(t.id)} name={t.name} />
+          <Star on={mine.has(t.id)} onToggle={() => toggleTeam(t)} name={t.name} />
         </div>
       ))}
 
@@ -339,8 +342,8 @@ export default function App() {
   }, [league, date]);
   const [mineList, setMineList] = useStored<string[]>("ph.teams", []);
   const mine = useMemo(() => new Set(mineList), [mineList]);
-  const toggleTeam = (id: string) => {
-    track(mine.has(id) ? "unfollow_team" : "follow_team", { team_id: id, league });
+  const toggleTeam = ({ id, name }: Team) => {
+    track(mine.has(id) ? "unfollow_team" : "follow_team", { team_id: id, team_name: name, league });
     setMineList(mine.has(id) ? mineList.filter((t) => t !== id) : [...mineList, id]);
   };
   // Ratings you have given, remembered here so the card can show them back.
@@ -348,7 +351,7 @@ export default function App() {
   const rate = async (m: Match, v: Verdict) => {
     await api.rate(m.id, deviceId(), v);
     setRatings({ ...ratings, [m.id]: v });
-    track("rate_match", { match_id: m.id, league: m.league, rating: v, verdict: m.verdict ?? "none", agrees: v === m.verdict });
+    track("rate_match", { match_id: m.id, match_name: matchName(m), league: m.league, rating: v, verdict: m.verdict ?? "none", agrees: v === m.verdict });
   };
 
   const leagues = useLoad<League[]>((s) => api.leagues(s), []);
