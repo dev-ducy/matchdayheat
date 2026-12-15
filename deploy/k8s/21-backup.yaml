@@ -7,14 +7,14 @@
 # To restore, scale the api and ingest deployments to 0, then from a pod that
 # mounts this volume and can reach the database:
 #
-#   pg_restore --clean --if-exists --no-owner -h premierheat-db -U premierheat -d premierheat /backup/<file>.dump
+#   pg_restore --clean --if-exists --no-owner -h matchdayheat-db -U matchdayheat -d matchdayheat /backup/<file>.dump
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-backup
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-backup
+  namespace: matchdayheat
 spec:
   accessModes:
   - ReadWriteOnce
@@ -26,10 +26,10 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   labels:
-    app.kubernetes.io/name: premierheat-backup
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-backup
-  namespace: premierheat
+    app.kubernetes.io/name: matchdayheat-backup
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-backup
+  namespace: matchdayheat
 spec:
   schedule: "15 9 * * *" # 09:15 UTC, the quiet hours for European football
   concurrencyPolicy: Forbid
@@ -42,8 +42,8 @@ spec:
       template:
         metadata:
           labels:
-            app.kubernetes.io/name: premierheat-backup
-            app.kubernetes.io/part-of: premierheat
+            app.kubernetes.io/name: matchdayheat-backup
+            app.kubernetes.io/part-of: matchdayheat
         spec:
           automountServiceAccountToken: false
           restartPolicy: Never
@@ -54,13 +54,13 @@ spec:
             - sh
             - -ec
             - |
-              out=/backup/premierheat-$(date -u +%Y%m%d-%H%M).dump
+              out=/backup/matchdayheat-$(date -u +%Y%m%d-%H%M).dump
               pg_dump --format=custom --no-owner --no-acl --file="$out.part" \
-                -h premierheat-db -U premierheat premierheat
+                -h matchdayheat-db -U matchdayheat matchdayheat
               # A dump that cannot be listed is not a backup.
               pg_restore --list "$out.part" > /dev/null
               mv "$out.part" "$out"
-              find /backup -name 'premierheat-*.dump' -mtime +14 -delete
+              find /backup -name 'matchdayheat-*.dump' -mtime +14 -delete
               find /backup -name '*.part' -mmin +120 -delete
               ls -l /backup
             env:
@@ -68,7 +68,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   key: password
-                  name: premierheat-db
+                  name: matchdayheat-db
             - name: HOME
               value: /tmp
             resources:
@@ -96,6 +96,6 @@ spec:
           volumes:
           - name: backup
             persistentVolumeClaim:
-              claimName: premierheat-backup
+              claimName: matchdayheat-backup
           - emptyDir: {}
             name: tmp

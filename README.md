@@ -61,7 +61,7 @@ and the model is what the weights are tuned against.
 
 Nothing but the ingest process talks to a data provider: match data and team
 crests are cached in PostgreSQL. Browsers talk only to this site, unless the
-operator sets a Google Analytics or Tag Manager id (`PH_ANALYTICS_ID`). Then the
+operator sets a Google Analytics or Tag Manager id (`MH_ANALYTICS_ID`). Then the
 page also loads Google's tag and reports page views and a few actions (league and day chosen,
 hint, reveal, rating, team starred), never a result. Browsers sending Do Not
 Track or Global Privacy Control are left out.
@@ -69,12 +69,12 @@ Track or Global Privacy Control are left out.
 ## Running locally
 
 ```sh
-createdb premierheat_dev
-export DATABASE_URL="postgres:///premierheat_dev?host=/tmp"
+createdb matchdayheat_dev
+export DATABASE_URL="postgres:///matchdayheat_dev?host=/tmp"
 
 cd api
-go run ./cmd/premierheat backfill -from 2026-11-01
-go run ./cmd/premierheat serve &
+go run ./cmd/matchdayheat backfill -from 2026-11-01
+go run ./cmd/matchdayheat serve &
 
 cd ../web
 npm ci && npm run dev
@@ -84,9 +84,9 @@ npm ci && npm run dev
 
 ```sh
 oc apply -f deploy/k8s/
-oc create secret generic premierheat-db -n premierheat --from-literal=password="$(openssl rand -hex 24)"
-oc start-build premierheat-api -n premierheat --from-dir=api --follow
-oc start-build premierheat-web -n premierheat --from-dir=web --follow
+oc create secret generic matchdayheat-db -n matchdayheat --from-literal=password="$(openssl rand -hex 24)"
+oc start-build matchdayheat-api -n matchdayheat --from-dir=api --follow
+oc start-build matchdayheat-web -n matchdayheat --from-dir=web --follow
 ```
 
 Images use Red Hat Hardened Images (Project Hummingbird) bases, pinned by

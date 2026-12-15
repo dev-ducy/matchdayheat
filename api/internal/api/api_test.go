@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
-	"github.com/dev-ducy/premierheat/api/internal/store"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/store"
 )
 
 // The fake holds one finished match stuffed with recognisable spoilers, one

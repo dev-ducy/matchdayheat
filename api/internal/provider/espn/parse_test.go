@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
 )
 
 func load(t *testing.T, name string) []byte {

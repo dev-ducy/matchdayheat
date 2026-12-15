@@ -101,7 +101,7 @@ MX/SPF/DKIM go in the same zone.
    `*.cloudfront.net` name, including a rating and the rate limit.
 5. Point the bare domain and `www` at the distribution.
 6. Turn the origin lock from report-only to enforcing.
-7. Remove the old `premierheat.ducy.dev` hostname: its route, certificate
+7. Remove the hostname the site used before the rename: its route, certificate
    and DNS record.
 
 Nothing is live on `matchdayheat.com` today, so no step causes downtime.

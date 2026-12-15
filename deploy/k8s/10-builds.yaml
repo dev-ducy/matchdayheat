@@ -1,22 +1,22 @@
 # Images are built in the cluster from an uploaded source directory:
 #
-#   oc start-build premierheat-api -n premierheat --from-dir=api --follow
-#   oc start-build premierheat-web -n premierheat --from-dir=web --follow
+#   oc start-build matchdayheat-api -n matchdayheat --from-dir=api --follow
+#   oc start-build matchdayheat-web -n matchdayheat --from-dir=web --follow
 #
 # Deployments roll out by themselves when a build pushes a new image.
 apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-api
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-api
+  namespace: matchdayheat
 spec:
   failedBuildsHistoryLimit: 2
   output:
     to:
       kind: ImageStreamTag
-      name: premierheat-api:latest
+      name: matchdayheat-api:latest
   resources:
     limits:
       cpu: "2"
@@ -33,15 +33,15 @@ apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-web
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-web
+  namespace: matchdayheat
 spec:
   failedBuildsHistoryLimit: 2
   output:
     to:
       kind: ImageStreamTag
-      name: premierheat-web:latest
+      name: matchdayheat-web:latest
   resources:
     limits:
       cpu: "2"
@@ -58,9 +58,9 @@ apiVersion: image.openshift.io/v1
 kind: ImageStream
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-api
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-api
+  namespace: matchdayheat
 spec:
   lookupPolicy:
     local: true
@@ -69,9 +69,9 @@ apiVersion: image.openshift.io/v1
 kind: ImageStream
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-web
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-web
+  namespace: matchdayheat
 spec:
   lookupPolicy:
     local: true

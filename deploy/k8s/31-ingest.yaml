@@ -4,38 +4,38 @@ apiVersion: v1
 kind: Service
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-ingest
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-ingest
+  namespace: matchdayheat
 spec:
   ports:
   - name: ops
     port: 9090
     targetPort: ops
   selector:
-    app.kubernetes.io/name: premierheat-ingest
+    app.kubernetes.io/name: matchdayheat-ingest
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"premierheat-api:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"app\")].image"}]'
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"matchdayheat-api:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"app\")].image"}]'
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-ingest
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-ingest
+  namespace: matchdayheat
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-ingest
+      app.kubernetes.io/name: matchdayheat-ingest
   strategy:
     type: Recreate
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: premierheat-ingest
-        app.kubernetes.io/part-of: premierheat
+        app.kubernetes.io/name: matchdayheat-ingest
+        app.kubernetes.io/part-of: matchdayheat
     spec:
       automountServiceAccountToken: false
       containers:
@@ -46,10 +46,10 @@ spec:
           valueFrom:
             secretKeyRef:
               key: password
-              name: premierheat-db
+              name: matchdayheat-db
         - name: DATABASE_URL
-          value: postgres://premierheat@premierheat-db:5432/premierheat?sslmode=disable
-        image: premierheat-api:latest
+          value: postgres://matchdayheat@matchdayheat-db:5432/matchdayheat?sslmode=disable
+        image: matchdayheat-api:latest
         livenessProbe:
           failureThreshold: 3
           httpGet:

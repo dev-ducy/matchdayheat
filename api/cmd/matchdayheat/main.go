@@ -1,10 +1,10 @@
-// Command premierheat is the Premier Heat backend. One binary, several modes:
+// Command matchdayheat is the Matchday Heat backend. One binary, several modes:
 //
-//	premierheat migrate                  apply database migrations
-//	premierheat serve                    serve the HTTP API
-//	premierheat ingest                   run the ingest scheduler
-//	premierheat backfill -from DATE      load past fixtures and match detail
-//	premierheat score                    re-score every finished match
+//	matchdayheat migrate                  apply database migrations
+//	matchdayheat serve                    serve the HTTP API
+//	matchdayheat ingest                   run the ingest scheduler
+//	matchdayheat backfill -from DATE      load past fixtures and match detail
+//	matchdayheat score                    re-score every finished match
 package main
 
 import (
@@ -21,19 +21,19 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/dev-ducy/premierheat/api/internal/api"
-	"github.com/dev-ducy/premierheat/api/internal/config"
-	"github.com/dev-ducy/premierheat/api/internal/ingest"
-	"github.com/dev-ducy/premierheat/api/internal/model"
-	"github.com/dev-ducy/premierheat/api/internal/provider/espn"
-	"github.com/dev-ducy/premierheat/api/internal/score"
-	"github.com/dev-ducy/premierheat/api/internal/store"
+	"github.com/dev-ducy/matchdayheat/api/internal/api"
+	"github.com/dev-ducy/matchdayheat/api/internal/config"
+	"github.com/dev-ducy/matchdayheat/api/internal/ingest"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/provider/espn"
+	"github.com/dev-ducy/matchdayheat/api/internal/score"
+	"github.com/dev-ducy/matchdayheat/api/internal/store"
 )
 
 func main() {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: premierheat <migrate|serve|ingest|backfill|score|ratings> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: matchdayheat <migrate|serve|ingest|backfill|score|ratings> [flags]")
 		os.Exit(2)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -223,10 +223,10 @@ func opsServer(addr string, st *store.Store, m *ingest.Metrics, tick time.Durati
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
 		if v, err := st.RatingVolume(ctx); err == nil {
-			fmt.Fprintf(w, "# TYPE premierheat_ratings gauge\npremierheat_ratings %d\n", v.Total)
-			fmt.Fprintf(w, "# TYPE premierheat_ratings_last_hour gauge\npremierheat_ratings_last_hour %d\n", v.LastHour)
-			fmt.Fprintf(w, "# HELP premierheat_ratings_busiest_match_last_hour Most ratings one match received in the last hour; a spike is a flood.\n")
-			fmt.Fprintf(w, "# TYPE premierheat_ratings_busiest_match_last_hour gauge\npremierheat_ratings_busiest_match_last_hour %d\n", v.BusiestLastHour)
+			fmt.Fprintf(w, "# TYPE matchdayheat_ratings gauge\nmatchdayheat_ratings %d\n", v.Total)
+			fmt.Fprintf(w, "# TYPE matchdayheat_ratings_last_hour gauge\nmatchdayheat_ratings_last_hour %d\n", v.LastHour)
+			fmt.Fprintf(w, "# HELP matchdayheat_ratings_busiest_match_last_hour Most ratings one match received in the last hour; a spike is a flood.\n")
+			fmt.Fprintf(w, "# TYPE matchdayheat_ratings_busiest_match_last_hour gauge\nmatchdayheat_ratings_busiest_match_last_hour %d\n", v.BusiestLastHour)
 		}
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {

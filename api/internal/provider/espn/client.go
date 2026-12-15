@@ -17,13 +17,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
 )
 
 const (
 	defaultBase = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 	crestHost   = "a.espncdn.com"
-	userAgent   = "premierheat/0.1"
+	userAgent   = "matchdayheat/0.1"
 	maxJSON     = 16 << 20
 	maxCrest    = 1 << 20
 	crestSize   = 160

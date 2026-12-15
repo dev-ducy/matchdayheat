@@ -59,25 +59,25 @@ func (m *Metrics) ServeHTTP(w http.ResponseWriter, _ *http.Request) {
 	defer m.mu.Unlock()
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4")
 
-	fmt.Fprintln(w, "# TYPE premierheat_upstream_requests_total counter")
+	fmt.Fprintln(w, "# TYPE matchdayheat_upstream_requests_total counter")
 	keys := make([][2]string, 0, len(m.upstream))
 	for k := range m.upstream {
 		keys = append(keys, k)
 	}
 	sort.Slice(keys, func(i, j int) bool { return keys[i][0]+keys[i][1] < keys[j][0]+keys[j][1] })
 	for _, k := range keys {
-		fmt.Fprintf(w, "premierheat_upstream_requests_total{kind=%q,result=%q} %d\n", k[0], k[1], m.upstream[k])
+		fmt.Fprintf(w, "matchdayheat_upstream_requests_total{kind=%q,result=%q} %d\n", k[0], k[1], m.upstream[k])
 	}
 
-	fmt.Fprintln(w, "# TYPE premierheat_details_processed_total counter")
+	fmt.Fprintln(w, "# TYPE matchdayheat_details_processed_total counter")
 	for _, r := range []string{"error", "ok"} {
-		fmt.Fprintf(w, "premierheat_details_processed_total{result=%q} %d\n", r, m.details[r])
+		fmt.Fprintf(w, "matchdayheat_details_processed_total{result=%q} %d\n", r, m.details[r])
 	}
 
-	fmt.Fprintln(w, "# TYPE premierheat_ingest_last_tick_timestamp_seconds gauge")
+	fmt.Fprintln(w, "# TYPE matchdayheat_ingest_last_tick_timestamp_seconds gauge")
 	var ts int64
 	if !m.lastTick.IsZero() {
 		ts = m.lastTick.Unix()
 	}
-	fmt.Fprintf(w, "premierheat_ingest_last_tick_timestamp_seconds %d\n", ts)
+	fmt.Fprintf(w, "matchdayheat_ingest_last_tick_timestamp_seconds %d\n", ts)
 }

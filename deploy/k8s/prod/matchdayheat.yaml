@@ -4,13 +4,13 @@
 #   oc apply -f deploy/k8s/prod/matchdayheat.yaml
 #
 # The route is refused until the certificate has been issued, so run it
-# again once `oc get certificate -n premierheat matchdayheat-origin` is Ready.
+# again once `oc get certificate -n matchdayheat matchdayheat-origin` is Ready.
 # See deploy/cloudfront.md.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: matchdayheat-origin
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   dnsNames:
   - matchdayheat-origin.ducy.dev
@@ -23,7 +23,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: router-read-tls-matchdayheat
-  namespace: premierheat
+  namespace: matchdayheat
 rules:
 - apiGroups:
   - ""
@@ -40,7 +40,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: router-read-tls-matchdayheat
-  namespace: premierheat
+  namespace: matchdayheat
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -57,10 +57,10 @@ metadata:
     # The router's session cookie makes every response uncacheable.
     haproxy.router.openshift.io/disable_cookies: "true"
   labels:
-    app.kubernetes.io/part-of: premierheat
+    app.kubernetes.io/part-of: matchdayheat
     ducy.dev/exposure: public
   name: matchdayheat-origin
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   host: matchdayheat-origin.ducy.dev
   port:
@@ -72,4 +72,4 @@ spec:
     termination: edge
   to:
     kind: Service
-    name: premierheat-web
+    name: matchdayheat-web

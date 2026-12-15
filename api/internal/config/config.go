@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
 )
 
-// knownLeagues are the competitions we have names for. PH_LEAGUES picks a
+// knownLeagues are the competitions we have names for. MH_LEAGUES picks a
 // subset by id.
 var knownLeagues = []model.League{
 	{ID: "eng.1", Name: "Premier League", Country: "England", Sort: 1},
@@ -39,29 +39,29 @@ type Config struct {
 func Load() (Config, error) {
 	c := Config{
 		DatabaseURL: os.Getenv("DATABASE_URL"),
-		MetricsAddr: env("PH_METRICS_ADDR", ":9090"),
-		ListenAddr:  env("PH_LISTEN_ADDR", ":8080"),
+		MetricsAddr: env("MH_METRICS_ADDR", ":9090"),
+		ListenAddr:  env("MH_LISTEN_ADDR", ":8080"),
 	}
 	if c.DatabaseURL == "" {
 		return c, fmt.Errorf("DATABASE_URL is not set")
 	}
 	var err error
-	if c.ESPNMinInterval, err = dur("PH_ESPN_MIN_INTERVAL", time.Second); err != nil {
+	if c.ESPNMinInterval, err = dur("MH_ESPN_MIN_INTERVAL", time.Second); err != nil {
 		return c, err
 	}
-	if c.FixturesEvery, err = dur("PH_FIXTURES_EVERY", 12*time.Hour); err != nil {
+	if c.FixturesEvery, err = dur("MH_FIXTURES_EVERY", 12*time.Hour); err != nil {
 		return c, err
 	}
-	if c.LivePollEvery, err = dur("PH_LIVE_POLL_EVERY", 5*time.Minute); err != nil {
+	if c.LivePollEvery, err = dur("MH_LIVE_POLL_EVERY", 5*time.Minute); err != nil {
 		return c, err
 	}
-	if c.TickEvery, err = dur("PH_TICK_EVERY", 30*time.Second); err != nil {
+	if c.TickEvery, err = dur("MH_TICK_EVERY", 30*time.Second); err != nil {
 		return c, err
 	}
-	if c.Analytics = os.Getenv("PH_ANALYTICS_ID"); c.Analytics != "" && !analyticsID.MatchString(c.Analytics) {
-		return c, fmt.Errorf("PH_ANALYTICS_ID: %q is not a GA4 measurement id (G-...) or Tag Manager container id (GTM-...)", c.Analytics)
+	if c.Analytics = os.Getenv("MH_ANALYTICS_ID"); c.Analytics != "" && !analyticsID.MatchString(c.Analytics) {
+		return c, fmt.Errorf("MH_ANALYTICS_ID: %q is not a GA4 measurement id (G-...) or Tag Manager container id (GTM-...)", c.Analytics)
 	}
-	if c.Leagues, err = leagues(os.Getenv("PH_LEAGUES")); err != nil {
+	if c.Leagues, err = leagues(os.Getenv("MH_LEAGUES")); err != nil {
 		return c, err
 	}
 	return c, nil
@@ -100,7 +100,7 @@ func leagues(list string) ([]model.League, error) {
 			}
 		}
 		if !found {
-			return nil, fmt.Errorf("PH_LEAGUES: unknown league %q", id)
+			return nil, fmt.Errorf("MH_LEAGUES: unknown league %q", id)
 		}
 	}
 	return out, nil

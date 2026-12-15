@@ -23,10 +23,10 @@ export function useStored<T>(key: string, fallback: T): [T, (v: T) => void] {
 // A random id for this browser, so a second rating of the same match replaces
 // the first. It is not tied to anything else.
 export function deviceId(): string {
-  let id = read<string>("ph.device", "");
+  let id = read<string>("mh.device", "");
   if (!/^[0-9a-f-]{36}$/.test(id)) {
     id = crypto.randomUUID();
-    try { localStorage.setItem("ph.device", JSON.stringify(id)); } catch { /* private mode: a new id each visit */ }
+    try { localStorage.setItem("mh.device", JSON.stringify(id)); } catch { /* private mode: a new id each visit */ }
   }
   return id;
 }

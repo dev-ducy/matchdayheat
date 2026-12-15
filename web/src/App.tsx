@@ -331,7 +331,7 @@ export default function App() {
   // The address bar carries league and day, so a view can be bookmarked or
   // shared. It never carries anything about a result.
   const params = useMemo(() => new URLSearchParams(location.search), []);
-  const [savedLeague, saveLeague] = useStored("ph.league", "eng.1");
+  const [savedLeague, saveLeague] = useStored("mh.league", "eng.1");
   const [league, setLeagueState] = useState(() => params.get("league") ?? savedLeague);
   const [date, setDate] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(params.get("date") ?? "") ? params.get("date")! : iso(new Date())));
   const setLeague = (id: string) => { setLeagueState(id); saveLeague(id); track("select_league", { league: id }); };
@@ -340,14 +340,14 @@ export default function App() {
   useEffect(() => {
     history.replaceState(null, "", `?${new URLSearchParams({ league, date })}`);
   }, [league, date]);
-  const [mineList, setMineList] = useStored<string[]>("ph.teams", []);
+  const [mineList, setMineList] = useStored<string[]>("mh.teams", []);
   const mine = useMemo(() => new Set(mineList), [mineList]);
   const toggleTeam = ({ id, name }: Team) => {
     track(mine.has(id) ? "unfollow_team" : "follow_team", { team_id: id, team_name: name, league });
     setMineList(mine.has(id) ? mineList.filter((t) => t !== id) : [...mineList, id]);
   };
   // Ratings you have given, remembered here so the card can show them back.
-  const [ratings, setRatings] = useStored<Record<string, Verdict>>("ph.ratings", {});
+  const [ratings, setRatings] = useStored<Record<string, Verdict>>("mh.ratings", {});
   const rate = async (m: Match, v: Verdict) => {
     await api.rate(m.id, deviceId(), v);
     setRatings({ ...ratings, [m.id]: v });

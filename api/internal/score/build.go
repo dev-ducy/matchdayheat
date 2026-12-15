@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
-	"github.com/dev-ducy/premierheat/api/internal/store"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/store"
 )
 
 // cupStakes rates knockout rounds by how much rides on them. A round label

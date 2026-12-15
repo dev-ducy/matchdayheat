@@ -4,9 +4,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
+    app.kubernetes.io/part-of: matchdayheat
   name: allow-dns
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   egress:
   - ports:
@@ -24,7 +24,7 @@ spec:
           kubernetes.io/metadata.name: openshift-dns
   podSelector:
     matchLabels:
-      app.kubernetes.io/part-of: premierheat
+      app.kubernetes.io/part-of: matchdayheat
   policyTypes:
   - Egress
 ---
@@ -32,9 +32,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
+    app.kubernetes.io/part-of: matchdayheat
   name: api
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   egress:
   - ports:
@@ -43,18 +43,18 @@ spec:
     to:
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: premierheat-db
+          app.kubernetes.io/name: matchdayheat-db
   ingress:
   - from:
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: premierheat-web
+          app.kubernetes.io/name: matchdayheat-web
     ports:
     - port: 8080
       protocol: TCP
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-api
+      app.kubernetes.io/name: matchdayheat-api
   policyTypes:
   - Ingress
   - Egress
@@ -63,27 +63,27 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
+    app.kubernetes.io/part-of: matchdayheat
   name: db
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   ingress:
   - from:
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: premierheat-api
+          app.kubernetes.io/name: matchdayheat-api
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: premierheat-ingest
+          app.kubernetes.io/name: matchdayheat-ingest
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: premierheat-backup
+          app.kubernetes.io/name: matchdayheat-backup
     ports:
     - port: 5432
       protocol: TCP
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-db
+      app.kubernetes.io/name: matchdayheat-db
   policyTypes:
   - Ingress
 ---
@@ -91,13 +91,13 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
+    app.kubernetes.io/part-of: matchdayheat
   name: default-deny
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/part-of: premierheat
+      app.kubernetes.io/part-of: matchdayheat
   policyTypes:
   - Ingress
   - Egress
@@ -106,9 +106,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
+    app.kubernetes.io/part-of: matchdayheat
   name: ingest
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   egress:
   - ports:
@@ -117,7 +117,7 @@ spec:
     to:
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: premierheat-db
+          app.kubernetes.io/name: matchdayheat-db
   - ports:
     - port: 443
       protocol: TCP
@@ -139,7 +139,7 @@ spec:
       protocol: TCP
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-ingest
+      app.kubernetes.io/name: matchdayheat-ingest
   policyTypes:
   - Ingress
   - Egress
@@ -148,9 +148,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
+    app.kubernetes.io/part-of: matchdayheat
   name: web
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   egress:
   - ports:
@@ -159,7 +159,7 @@ spec:
     to:
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: premierheat-api
+          app.kubernetes.io/name: matchdayheat-api
   ingress:
   - from:
     - namespaceSelector:
@@ -170,7 +170,7 @@ spec:
       protocol: TCP
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-web
+      app.kubernetes.io/name: matchdayheat-web
   policyTypes:
   - Ingress
   - Egress
@@ -179,9 +179,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
+    app.kubernetes.io/part-of: matchdayheat
   name: backup
-  namespace: premierheat
+  namespace: matchdayheat
 spec:
   egress:
   - ports:
@@ -190,10 +190,10 @@ spec:
     to:
     - podSelector:
         matchLabels:
-          app.kubernetes.io/name: premierheat-db
+          app.kubernetes.io/name: matchdayheat-db
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-backup
+      app.kubernetes.io/name: matchdayheat-backup
   policyTypes:
   - Ingress
   - Egress

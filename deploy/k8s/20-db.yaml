@@ -2,48 +2,48 @@ apiVersion: v1
 kind: Service
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-db
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-db
+  namespace: matchdayheat
 spec:
   clusterIP: None
   ports:
   - name: postgres
     port: 5432
   selector:
-    app.kubernetes.io/name: premierheat-db
+    app.kubernetes.io/name: matchdayheat-db
 ---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-db
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-db
+  namespace: matchdayheat
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-db
-  serviceName: premierheat-db
+      app.kubernetes.io/name: matchdayheat-db
+  serviceName: matchdayheat-db
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: premierheat-db
-        app.kubernetes.io/part-of: premierheat
+        app.kubernetes.io/name: matchdayheat-db
+        app.kubernetes.io/part-of: matchdayheat
     spec:
       automountServiceAccountToken: false
       containers:
       - env:
         - name: POSTGRES_USER
-          value: premierheat
+          value: matchdayheat
         - name: POSTGRES_DB
-          value: premierheat
+          value: matchdayheat
         - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
               key: password
-              name: premierheat-db
+              name: matchdayheat-db
         - name: PGDATA
           value: /var/lib/postgresql/data/pgdata
         image: quay.io/hummingbird/postgresql:18.7@sha256:82b9a369f748c0658d12ff565fd2480bebf7c00b259282c91e93cc13935e3158
@@ -100,7 +100,7 @@ spec:
   volumeClaimTemplates:
   - metadata:
       labels:
-        app.kubernetes.io/part-of: premierheat
+        app.kubernetes.io/part-of: matchdayheat
       name: data
     spec:
       accessModes:

@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
 )
 
 // ErrNotFound is returned when a requested row does not exist.

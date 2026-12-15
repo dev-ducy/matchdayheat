@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
 )
 
 // num accepts a JSON number or a numeric string; ESPN uses both for the same

@@ -8,9 +8,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
-	"github.com/dev-ducy/premierheat/api/internal/provider"
-	"github.com/dev-ducy/premierheat/api/internal/store"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/provider"
+	"github.com/dev-ducy/matchdayheat/api/internal/store"
 )
 
 type Config struct {

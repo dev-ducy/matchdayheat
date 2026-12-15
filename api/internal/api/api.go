@@ -25,9 +25,9 @@ import (
 	"time"
 	_ "time/tzdata" // the runtime image has no zoneinfo
 
-	"github.com/dev-ducy/premierheat/api/internal/model"
-	"github.com/dev-ducy/premierheat/api/internal/score"
-	"github.com/dev-ducy/premierheat/api/internal/store"
+	"github.com/dev-ducy/matchdayheat/api/internal/model"
+	"github.com/dev-ducy/matchdayheat/api/internal/score"
+	"github.com/dev-ducy/matchdayheat/api/internal/store"
 )
 
 // Reader is the data the API serves. *store.Store implements it.

@@ -2,38 +2,38 @@ apiVersion: v1
 kind: Service
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-api
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-api
+  namespace: matchdayheat
 spec:
   ports:
   - name: http
     port: 8080
     targetPort: http
   selector:
-    app.kubernetes.io/name: premierheat-api
+    app.kubernetes.io/name: matchdayheat-api
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"premierheat-api:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"app\")].image"}]'
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"matchdayheat-api:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"app\")].image"}]'
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-api
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-api
+  namespace: matchdayheat
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-api
+      app.kubernetes.io/name: matchdayheat-api
   strategy:
     type: RollingUpdate
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: premierheat-api
-        app.kubernetes.io/part-of: premierheat
+        app.kubernetes.io/name: matchdayheat-api
+        app.kubernetes.io/part-of: matchdayheat
     spec:
       automountServiceAccountToken: false
       containers:
@@ -44,20 +44,20 @@ spec:
           valueFrom:
             secretKeyRef:
               key: password
-              name: premierheat-db
+              name: matchdayheat-db
         - name: DATABASE_URL
-          value: postgres://premierheat@premierheat-db:5432/premierheat?sslmode=disable
+          value: postgres://matchdayheat@matchdayheat-db:5432/matchdayheat?sslmode=disable
         # Optional Google Analytics measurement id (G-...) or Tag Manager
         # container id (GTM-...). To turn analytics on:
-        #   oc -n premierheat create configmap premierheat-settings --from-literal=analytics_id=G-XXXXXXXXXX
-        #   oc -n premierheat rollout restart deploy/premierheat-api
-        - name: PH_ANALYTICS_ID
+        #   oc -n matchdayheat create configmap matchdayheat-settings --from-literal=analytics_id=G-XXXXXXXXXX
+        #   oc -n matchdayheat rollout restart deploy/matchdayheat-api
+        - name: MH_ANALYTICS_ID
           valueFrom:
             configMapKeyRef:
               key: analytics_id
-              name: premierheat-settings
+              name: matchdayheat-settings
               optional: true
-        image: premierheat-api:latest
+        image: matchdayheat-api:latest
         livenessProbe:
           failureThreshold: 3
           httpGet:
@@ -95,11 +95,11 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   labels:
-    app.kubernetes.io/part-of: premierheat
-  name: premierheat-api
-  namespace: premierheat
+    app.kubernetes.io/part-of: matchdayheat
+  name: matchdayheat-api
+  namespace: matchdayheat
 spec:
   minAvailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: premierheat-api
+      app.kubernetes.io/name: matchdayheat-api

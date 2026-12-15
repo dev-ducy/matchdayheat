@@ -5,11 +5,11 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
 COPY . .
-RUN go build -trimpath -ldflags="-s -w" -o /tmp/out/premierheat ./cmd/premierheat
+RUN go build -trimpath -ldflags="-s -w" -o /tmp/out/matchdayheat ./cmd/matchdayheat
 
 FROM quay.io/hummingbird/static:latest@sha256:695d6cfa709e0ffd52d0917a984f5196bef0c08014b514b564b5620174668194
-COPY --from=build /tmp/out/premierheat /premierheat
+COPY --from=build /tmp/out/matchdayheat /matchdayheat
 # 9090: ingest health and metrics.
 EXPOSE 9090
-ENTRYPOINT ["/premierheat"]
+ENTRYPOINT ["/matchdayheat"]
 CMD ["ingest"]

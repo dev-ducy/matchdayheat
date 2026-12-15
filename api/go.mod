@@ -1,4 +1,4 @@
-module github.com/dev-ducy/premierheat/api
+module github.com/dev-ducy/matchdayheat/api
 
 go 1.25.4
 
