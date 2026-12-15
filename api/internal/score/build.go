@@ -181,8 +181,17 @@ func table(d *store.MatchData) *Table {
 	return &Table{
 		Teams: teams, HomePos: pos[d.HomeTeamID], AwayPos: pos[d.AwayTeamID],
 		HomePts: h.pts, AwayPts: a.pts,
-		Played: min(h.played, a.played), TotalRounds: 2 * (teams - 1),
+		Played: min(h.played, a.played), TotalRounds: rounds(d.LeagueID, teams),
 	}
+}
+
+// rounds is how many matches each team plays in a season. Most leagues are a
+// double round robin; MLS plays a fixed 34 whatever its size.
+func rounds(leagueID string, teams int) int {
+	if leagueID == "usa.1" {
+		return 34
+	}
+	return 2 * (teams - 1)
 }
 
 // Row converts a result for storage.

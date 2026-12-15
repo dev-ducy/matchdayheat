@@ -34,7 +34,7 @@ go run ./cmd/matchdayheat ingest
 | Variable | Default | Meaning |
 |---|---|---|
 | `DATABASE_URL` | required | PostgreSQL connection string |
-| `MH_LEAGUES` | all six | Comma-separated league ids, e.g. `eng.1,uefa.champions` |
+| `MH_LEAGUES` | all seven | Comma-separated league ids, e.g. `eng.1,uefa.champions` |
 | `MH_ESPN_MIN_INTERVAL` | `1s` | Minimum gap between upstream requests |
 | `MH_FIXTURES_EVERY` | `12h` | How often the fixture window (2 days back, 28 ahead) is re-read |
 | `MH_LIVE_POLL_EVERY` | `5m` | How often matches in progress are checked for full time |

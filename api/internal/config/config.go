@@ -20,6 +20,7 @@ var knownLeagues = []model.League{
 	{ID: "ita.1", Name: "Serie A", Country: "Italy", Sort: 4},
 	{ID: "fra.1", Name: "Ligue 1", Country: "France", Sort: 5},
 	{ID: "uefa.champions", Name: "Champions League", Country: "Europe", Sort: 6},
+	{ID: "usa.1", Name: "MLS", Country: "United States", Sort: 7},
 }
 
 var analyticsID = regexp.MustCompile(`^(G|GTM)-[A-Z0-9]{4,20}$`)

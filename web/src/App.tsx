@@ -18,6 +18,7 @@ const FALLBACK_LEAGUES: League[] = [
   { id: "ita.1", name: "Serie A", country: "Italy" },
   { id: "fra.1", name: "Ligue 1", country: "France" },
   { id: "uefa.champions", name: "Champions League", country: "Europe" },
+  { id: "usa.1", name: "MLS", country: "United States" },
 ];
 
 // ---- data hooks ------------------------------------------------------------
