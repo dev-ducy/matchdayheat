@@ -66,6 +66,9 @@ spec:
         volumeMounts:
         - mountPath: /tmp
           name: tmp
+        - mountPath: /etc/nginx/origin
+          name: origin
+          readOnly: true
       securityContext:
         runAsNonRoot: true
         seccompProfile:
@@ -73,6 +76,11 @@ spec:
       volumes:
       - emptyDir: {}
         name: tmp
+      # Optional: the CDN's shared secret and the hostnames reserved for it.
+      - name: origin
+        secret:
+          optional: true
+          secretName: premierheat-origin
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

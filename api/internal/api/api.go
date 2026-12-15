@@ -264,7 +264,7 @@ func (s *Server) crest(w http.ResponseWriter, r *http.Request) {
 	}
 	etag := `"` + strconv.FormatInt(c.FetchedAt.Unix(), 36) + `"`
 	w.Header().Set("ETag", etag)
-	w.Header().Set("Cache-Control", "public, max-age=604800")
+	w.Header().Set("Cache-Control", "public, max-age=604800, stale-if-error=86400")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	if r.Header.Get("If-None-Match") == etag {
 		w.WriteHeader(http.StatusNotModified)
@@ -499,7 +499,7 @@ func (s *Server) json(w http.ResponseWriter, r *http.Request, maxAge int, v any)
 	etag := `"` + hex.EncodeToString(sum[:8]) + `"`
 	h := w.Header()
 	h.Set("ETag", etag)
-	h.Set("Cache-Control", "public, max-age="+strconv.Itoa(maxAge))
+	h.Set("Cache-Control", "public, max-age="+strconv.Itoa(maxAge)+", stale-if-error=86400")
 	h.Set("X-Content-Type-Options", "nosniff")
 	if r.Header.Get("If-None-Match") == etag {
 		w.WriteHeader(http.StatusNotModified)

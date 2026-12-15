@@ -1,6 +1,6 @@
 # premierheat api
 
-The Premier Heat backend. It keeps a local copy of match data in PostgreSQL so
+The Matchday Heat backend. It keeps a local copy of match data in PostgreSQL so
 that nothing else in the system ever calls a data provider.
 
 One binary, several modes:

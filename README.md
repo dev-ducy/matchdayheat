@@ -1,4 +1,4 @@
-# Premier Heat
+# Matchday Heat
 
 Which matches are worth watching, without telling you the score.
 

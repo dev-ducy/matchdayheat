@@ -390,7 +390,7 @@ export default function App() {
       <header className="top">
         <div className="brand">
           <img src="/favicon.svg" alt="" width={30} height={30} />
-          <div><h1>PREMIER HEAT</h1><p>Find the games worth watching. No scores.</p></div>
+          <div><h1>MATCHDAY HEAT</h1><p>Find the games worth watching. No scores.</p></div>
         </div>
         <nav className="leagues" aria-label="Competition">
           {leagueList.map((l) => (
