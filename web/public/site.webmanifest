@@ -1,0 +1,13 @@
+{
+  "name": "Matchday Heat",
+  "short_name": "Matchday Heat",
+  "description": "Which football matches are worth watching, without the scores.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06060f",
+  "theme_color": "#06060f",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
