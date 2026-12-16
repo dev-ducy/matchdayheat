@@ -101,11 +101,20 @@ button.danger { background: rgba(232, 16, 32, 0.18); border-color: rgba(232, 16,
 .error { color: #ff8a92; font-size: 12px; margin-top: 8px; }
 .rate { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .rate button { font-size: 12px; font-weight: 600; }
-.rate > span { display: flex; align-items: center; gap: 6px; }
+.rate > span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rate-ask > span { display: flex; align-items: center; gap: 6px; margin-right: auto; }
+.thumb { display: block; }
+.thumb.down { transform: rotate(180deg); }
+.rate button.vote { display: grid; place-items: center; width: 40px; height: 34px; padding: 0; border-radius: 99px; color: var(--text); }
+.rate button.vote.up:hover { background: rgba(46, 204, 113, 0.18); border-color: rgba(46, 204, 113, 0.5); color: #5fe39a; }
+.rate button.vote.down:hover { background: rgba(232, 16, 32, 0.16); border-color: rgba(232, 16, 32, 0.4); color: #ff6b76; }
+.rate .voted { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: rgba(46, 204, 113, 0.18); color: #5fe39a; animation: pop 0.35s ease-out; }
+@keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rate .voted { animation: none; } }
 .rate-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .rate-pick button.chip { padding: 5px 11px; border-color: rgba(255, 255, 255, 0.14); }
 .rate-pick button.chip[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; }
-.rate-pick button.plain { background: none; border-color: transparent; color: var(--muted); }
+.rate button.plain { background: none; border-color: transparent; color: var(--muted); }
 .hints { list-style: none; margin-top: 10px; display: grid; gap: 4px; }
 .hints li { font-size: 13px; padding: 6px 10px; border-radius: 8px; background: rgba(91, 140, 255, 0.09); color: #c9d6ff; }
 
@@ -137,6 +146,9 @@ button.danger { background: rgba(232, 16, 32, 0.18); border-color: rgba(232, 16,
 .about { margin-top: 30px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.02); max-width: 70ch; }
 .about h3 { font: 700 15px/1 var(--display); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
 .about p { font-size: 13px; color: var(--muted); }
+.legal { display: flex; gap: 16px; margin-top: 16px; font-size: 12px; }
+.legal a { color: var(--dim); }
+.legal a:hover { color: var(--text); }
 
 @media (max-width: 560px) {
   .brand { padding: 12px 14px 4px; }

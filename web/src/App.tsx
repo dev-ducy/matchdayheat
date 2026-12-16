@@ -139,24 +139,50 @@ type Step = "idle" | "confirm" | "loading" | "shown";
 
 // Your own call on a match you have watched. It feeds the verdict other
 // people see, and it is how the scoring gets tuned.
-function RateRow({ match, mine, rate }: { match: Match; mine?: Verdict; rate: (m: Match, v: Verdict) => Promise<void> }) {
-  const [open, setOpen] = useState(false);
+function Thumb({ down }: { down?: boolean }) {
+  return (
+    <svg className={down ? "thumb down" : "thumb"} viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M2 10h4v11H2zM8 21h9.3a2 2 0 0 0 1.9-1.4l2.6-7.8A2 2 0 0 0 19.9 9H14l.8-4.2A2 2 0 0 0 12.9 2.5L8 10z" fill="currentColor" />
+    </svg>
+  );
+}
+
+// Agreeing is one tap. Disagreeing asks what the match really was, offering
+// only the verdicts the site did not give.
+function RateRow({ match, verdict, mine, rate }: {
+  match: Match; verdict: { id: Verdict; title: string }; mine?: Verdict; rate: (m: Match, v: Verdict) => Promise<void>;
+}) {
+  const [mode, setMode] = useState<"idle" | "disagree" | "change">("idle");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const pick = (v: Verdict) => rate(match, v).then(() => { setOpen(false); setError(null); }, (e: Error) => setError(e.message));
+  const pick = (v: Verdict) => {
+    setBusy(true);
+    rate(match, v).then(() => { setMode("idle"); setError(null); }, (e: Error) => setError(e.message)).finally(() => setBusy(false));
+  };
+  const options = mode === "disagree" ? VERDICTS.filter((v) => v.id !== verdict.id) : VERDICTS;
   return (
     <div className="rate">
-      {!open ? (
-        mine
-          ? <span>You said <b className={`chip ${mine}`}>{VERDICTS.find((v) => v.id === mine)!.title}</b> <button onClick={() => setOpen(true)}>Change</button></span>
-          : <button onClick={() => setOpen(true)}>Watched it? Rate it</button>
-      ) : (
+      {mode !== "idle" ? (
         <div className="rate-pick" role="group" aria-label="Your verdict on this match">
-          <span>How was it?</span>
-          {VERDICTS.map((v) => (
-            <button key={v.id} className={`chip ${v.id}`} aria-pressed={mine === v.id} onClick={() => pick(v.id)}>{v.title}</button>
+          <span>{mode === "disagree" ? "What was it really?" : "How was it?"}</span>
+          {options.map((v) => (
+            <button key={v.id} className={`chip ${v.id}`} aria-pressed={mine === v.id} disabled={busy} onClick={() => pick(v.id)}>{v.title}</button>
           ))}
-          <button className="plain" onClick={() => setOpen(false)}>Cancel</button>
+          <button className="plain" onClick={() => setMode("idle")}>Cancel</button>
         </div>
+      ) : mine ? (
+        <span className="rate-done">
+          {mine === verdict.id
+            ? <><span className="voted"><Thumb /></span> You agreed</>
+            : <>You said <b className={`chip ${mine}`}>{VERDICTS.find((v) => v.id === mine)!.title}</b></>}
+          <button className="plain" onClick={() => setMode("change")}>Change</button>
+        </span>
+      ) : (
+        <span className="rate-ask">
+          <span>Watched it? Was <b className={`chip ${verdict.id}`}>{verdict.title}</b> right?</span>
+          <button className="vote up" aria-label={`Yes, ${verdict.title} was right`} disabled={busy} onClick={() => pick(verdict.id)}><Thumb /></button>
+          <button className="vote down" aria-label={`No, ${verdict.title} was wrong`} disabled={busy} onClick={() => setMode("disagree")}><Thumb down /></button>
+        </span>
       )}
       {error && <p className="error">{error}</p>}
     </div>
@@ -225,7 +251,7 @@ function MatchCard({ match, mine, toggleTeam, hideVerdict, rated, rate }: {
       {error && <p className="error">{error}</p>}
       {hints && !reveal && <ul className="hints">{hints.map((h) => <li key={h}>{h}</li>)}</ul>}
       {reveal && <RevealPanel match={match} reveal={reveal} />}
-      {verdict && <RateRow match={match} mine={rated} rate={rate} />}
+      {verdict && !masked && <RateRow match={match} verdict={verdict} mine={rated} rate={rate} />}
     </article>
   );
 }
@@ -442,6 +468,10 @@ export default function App() {
             every rating tells us where the scoring is wrong.
           </p>
         </aside>
+        <nav className="legal" aria-label="About this site">
+          <a href="/privacy">Privacy</a>
+          <a href="/support">Support</a>
+        </nav>
       </main>
     </div>
   );
