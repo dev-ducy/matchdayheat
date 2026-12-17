@@ -391,3 +391,63 @@ func TestConfig(t *testing.T) {
 		t.Errorf("analytics off should be an empty object, got %s", body)
 	}
 }
+
+func TestGuidePages(t *testing.T) {
+	match := "/watch/champions-league/2026-11-07/homers-v-awayers-100"
+	for path, want := range map[string]string{
+		"/watch":                             `href="/watch/champions-league"`,
+		"/watch/champions-league":            `<span class="name">Homers</span>`,
+		"/watch/champions-league/2026-11-07": "Must watch",
+		match:                                "Homers v Awayers: worth watching?",
+		"/sitemap.xml":                       "https://matchdayheat.com" + match,
+	} {
+		res, body := get(t, path)
+		if res.StatusCode != 200 || !strings.Contains(body, want) {
+			t.Errorf("%s: status %d, want body containing %q", path, res.StatusCode, want)
+		}
+		if strings.Contains(body, "&lt;") {
+			t.Errorf("%s: markup was escaped into the page", path)
+		}
+		if cc := res.Header.Get("Cache-Control"); !strings.Contains(cc, "stale-if-error") {
+			t.Errorf("%s: Cache-Control %q", path, cc)
+		}
+	}
+	for _, path := range []string{
+		"/watch/no-such-league", "/watch/premier-league", // not carried by this deployment
+		"/watch/champions-league/2026-11-09", "/watch/champions-league/nonsense",
+		"/watch/champions-league/2026-11-07/homers-v-awayers-999",
+	} {
+		if res, _ := get(t, path); res.StatusCode != 404 {
+			t.Errorf("%s: status %d, want 404", path, res.StatusCode)
+		}
+	}
+	// A wrong or stale slug lands on the one true address.
+	res, _ := get(t, "/watch/champions-league/2026-11-07/anything-100")
+	if res.StatusCode != 301 || res.Header.Get("Location") != match {
+		t.Errorf("stale slug: status %d to %q", res.StatusCode, res.Header.Get("Location"))
+	}
+	// A match that has not finished is described, not listed for search.
+	if _, body := get(t, "/watch/champions-league/2026-11-07/fifths-v-sixths-102"); !strings.Contains(body, `content="noindex"`) || !strings.Contains(body, "Not played yet") {
+		t.Error("an unplayed match should be noindex and say so")
+	}
+}
+
+// The guide is public HTML that search engines quote, so it gets the same
+// scrutiny as level 0: no score, no scorer, no numbers from the result.
+func TestGuideCarriesNoSpoilers(t *testing.T) {
+	spoilers := []string{
+		spoilerPlayer, "7-6", "7 - 6", "7–6", "5-4", "54321", "118", "0.8765", "0.9123", "shootout", "penalt", "extra time", "STATUS_FINAL_PEN",
+	}
+	for _, path := range []string{
+		"/watch", "/watch/champions-league", "/watch/champions-league/2026-11-07",
+		"/watch/champions-league/2026-11-07/homers-v-awayers-100",
+		"/watch/champions-league/2026-11-07/thirds-v-fourths-101", "/sitemap.xml",
+	} {
+		_, body := get(t, path)
+		for _, sp := range spoilers {
+			if strings.Contains(strings.ToLower(body), strings.ToLower(sp)) {
+				t.Errorf("%s contains spoiler %q", path, sp)
+			}
+		}
+	}
+}

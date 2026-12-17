@@ -71,6 +71,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/matches/{id}/rating", s.rate)
 	mux.HandleFunc("GET /api/v1/teams/{id}/crest", s.crest)
 	mux.HandleFunc("GET /api/v1/config", s.config)
+	mux.HandleFunc("GET /watch", s.guideIndex)
+	mux.HandleFunc("GET /watch/{league}", s.guideHub)
+	mux.HandleFunc("GET /watch/{league}/{date}", s.guideDay)
+	mux.HandleFunc("GET /watch/{league}/{date}/{match}", s.guideMatch)
+	mux.HandleFunc("GET /sitemap.xml", s.sitemap)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok\n")) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)

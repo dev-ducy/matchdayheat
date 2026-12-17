@@ -1,0 +1,88 @@
+/* The spoiler-free pages under /watch. Mirrors the app's look (src/styles.css):
+   same header, sections and match cards, without the interactive parts. */
+@font-face { font-family: "DM Sans Variable"; font-style: normal; font-weight: 100 1000; font-display: swap; src: url(/fonts/dm-sans.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/barlow-condensed-700.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url(/fonts/barlow-condensed-800.woff2) format("woff2"); }
+
+:root {
+  --bg: #06060f;
+  --panel: #0e0e1c;
+  --panel-hi: #15152a;
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #f2f2f6;
+  --muted: #9a9ab0;
+  --dim: #63637a;
+  --red: #e81020;
+  --amber: #f0a500;
+  --green: #2d9a6a;
+  --blue: #5b8cff;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body { color: var(--text); font: 15px/1.45 "DM Sans Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { position: sticky; top: 0; z-index: 10; background: rgba(6, 6, 15, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 14px 20px 6px; }
+.brand strong { display: block; font: 800 22px/1 var(--display); letter-spacing: 1.5px; }
+.brand p { font-size: 11px; color: var(--muted); letter-spacing: 0.4px; }
+.leagues { display: flex; gap: 2px; overflow-x: auto; padding: 0 14px; scrollbar-width: none; }
+.leagues a { border-bottom: 2px solid transparent; padding: 9px 10px; color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.leagues a:hover { color: var(--text); }
+.leagues a.sel { color: var(--text); border-bottom-color: var(--red); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+h1.page { font: 800 30px/1.05 var(--display); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.context { color: var(--muted); font-weight: 600; font-size: 13px; margin-bottom: 20px; max-width: 70ch; }
+.context a { color: var(--text); }
+.context a:hover { text-decoration: underline; }
+.group { margin-bottom: 26px; }
+.group h2 { font: 700 20px/1.1 var(--display); letter-spacing: 0.8px; text-transform: uppercase; display: flex; align-items: baseline; gap: 10px; padding-left: 10px; border-left: 3px solid var(--dim); margin-bottom: 10px; }
+.group h2 a:hover { text-decoration: underline; }
+.group h2 small { font: 500 12px/1 "DM Sans Variable", sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.group.must_watch h2 { border-color: var(--red); }
+.group.worth_it h2 { border-color: var(--amber); }
+.group.background h2 { border-color: var(--green); }
+.group.upcoming h2 { border-color: var(--blue); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; align-items: start; }
+
+.card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 13px 14px; transition: background 0.12s, border-color 0.12s; }
+a.card:hover { background: var(--panel-hi); border-color: rgba(255, 255, 255, 0.16); }
+.card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; min-height: 24px; }
+.when { font-size: 12px; font-weight: 600; color: var(--muted); }
+.when em { font-style: normal; text-transform: capitalize; color: var(--dim); }
+.chip { font-size: 11px; font-weight: 700; letter-spacing: 0.3px; border-radius: 99px; padding: 3px 10px; border: 1px solid transparent; white-space: nowrap; }
+.chip.must_watch { background: rgba(232, 16, 32, 0.16); color: #ff6b76; border-color: rgba(232, 16, 32, 0.4); }
+.chip.worth_it { background: rgba(240, 165, 0, 0.14); color: #ffc24a; }
+.chip.background { background: rgba(45, 154, 106, 0.16); color: #5fd3a0; }
+.chip.skip, .chip.pending { background: rgba(255, 255, 255, 0.05); color: var(--muted); }
+.team { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+.team .name { flex: 1; font: 700 19px/1.15 var(--display); letter-spacing: 0.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crest { object-fit: contain; flex: none; }
+.venue { font-size: 12px; color: var(--dim); margin-top: 6px; }
+.card.league .name { font: 700 22px/1.2 var(--display); letter-spacing: 0.4px; text-transform: uppercase; }
+
+.card.feature { max-width: 520px; padding: 18px 20px; margin-bottom: 30px; }
+.card.feature .chip { font-size: 14px; padding: 5px 14px; }
+.card.feature .team .name { font-size: 28px; white-space: normal; }
+.card.feature .crest { width: 40px; height: 40px; }
+.card.feature .say { margin-top: 12px; font-size: 16px; }
+.card.feature footer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.button { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+.button:hover { background: rgba(255, 255, 255, 0.1); }
+
+.empty { text-align: center; padding: 56px 0; color: var(--muted); }
+.legal { display: flex; gap: 16px; margin-top: 30px; font-size: 12px; }
+.legal a { color: var(--dim); }
+.legal a:hover { color: var(--text); }
+
+@media (max-width: 560px) {
+  .brand { padding: 12px 14px 4px; }
+  main { padding: 14px 10px 40px; }
+  .grid { grid-template-columns: 1fr; }
+}

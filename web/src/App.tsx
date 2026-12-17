@@ -469,6 +469,7 @@ export default function App() {
           </p>
         </aside>
         <nav className="legal" aria-label="About this site">
+          <a href="/watch">All competitions</a>
           <a href="/privacy">Privacy</a>
           <a href="/support">Support</a>
         </nav>
